@@ -1,0 +1,59 @@
+<!--
+  Regles Wazuh locales pour la correlation de la chaine Joker Wildcard.
+  A deposer dans /var/ossec/etc/rules/local_rules.xml (ou via le dossier
+  custom rules de ton instance Wazuh), puis redemarrer le manager.
+
+  Hypothese de travail (a adapter a ta config reelle d'Oracle Watch) :
+  - Les evenements Windows (registre, process creation) arrivent via
+    l'agent Wazuh + Sysmon, decodes nativement par Wazuh (groupe
+    "windows_eventchannel" / "sysmon").
+  - Les evenements reseau (beaconing HTTP) arrivent via Suricata eve.json,
+    ingere par le module Wazuh "suricata" ou via un decodeur JSON dedie.
+  - Les evenements BLE / rogue AP n'ont pas de source standard : ils sont
+    suspendus (voir custom-ble-wifi-decoder.xml) en attendant que tu me
+    dises comment la carte les journalise reellement chez toi.
+-->
+<group name="joker_wildcard,">
+
+  <!-- 100010 : creation d'une cle de registre Run (persistance) -->
+  <rule id="100010" level="8">
+    <if_group>sysmon_event13|registry_event</if_group>
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)\\Run(Once)?\\</field>
+    <description>Joker Wildcard : creation suspecte de cle de registre Run (persistance)</description>
+    <mitre>
+      <id>T1547.001</id>
+    </mitre>
+  </rule>
+
+  <!-- 100011 : creation d'une tache planifiee via schtasks.exe -->
+  <rule id="100011" level="8">
+    <if_group>sysmon_event1|process_creation</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)schtasks\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)/create</field>
+    <description>Joker Wildcard : creation de tache planifiee hors admin standard (persistance)</description>
+    <mitre>
+      <id>T1053.005</id>
+    </mitre>
+  </rule>
+
+  <!-- 100012 : beaconing HTTP periodique vers le meme hote -->
+  <rule id="100012" level="10" frequency="5" timeframe="600">
+    <if_matched_group>suricata_alert</if_matched_group>
+    <same_source_ip />
+    <description>Joker Wildcard : requetes HTTP sortantes periodiques vers le meme hote (beaconing C2)</description>
+    <mitre>
+      <id>T1071.001</id>
+    </mitre>
+  </rule>
+
+  <!-- 100013 : correlation - les 3 signaux dans une fenetre de 5 minutes -->
+  <rule id="100013" level="15" frequency="3" timeframe="300">
+    <if_matched_sid>100010</if_matched_sid>
+    <if_matched_sid>100011</if_matched_sid>
+    <if_matched_sid>100012</if_matched_sid>
+    <same_source_ip />
+    <description>Joker Wildcard : chaine d'attaque correlee (persistance + C2) - incident unique</description>
+    <group>incident_joker_wildcard,</group>
+  </rule>
+
+</group>

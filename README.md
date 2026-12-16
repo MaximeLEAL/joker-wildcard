@@ -23,10 +23,13 @@ documentee publiquement), mais deux choses plus rares :
 ```
 joker-wildcard/
   docs/
-    cadrage.md          # fiche d'autorisation et perimetre du test
-    architecture.md      # schema de la chaine d'attaque -> detection
+    cadrage.md            # fiche d'autorisation et perimetre du test
+    architecture.md       # schema de la chaine d'attaque -> detection
   detection/
-    sigma-rules/          # regles Sigma pour Oracle Watch (Wazuh/Suricata)
+    sigma-rules/          # regles Sigma (format generique)
+    wazuh-rules/          # regles Wazuh reelles (local_rules.xml) pour Oracle Watch
+  reporting/
+    generate_incident_report.py  # genere le rapport d'incident depuis l'API Wazuh
   firmware/               # code de la carte (prive, non versionne sur un repo public)
   media/                  # captures / video de demonstration
 ```
@@ -35,11 +38,11 @@ joker-wildcard/
 
 - [x] Cadrage et autorisation
 - [x] Payload de base (declencheur + persistance + C2)
-- [ ] Pivot BLE automatique
-- [ ] Rogue AP + API /etat
-- [ ] Integration des regles de detection dans Oracle Watch
-- [ ] Rapport d'incident automatique (gotham-agents)
-- [ ] Demonstration filmee bout en bout
+- [ ] Pivot BLE automatique (firmware, cote Maxime)
+- [ ] Rogue AP + API /etat (firmware, cote Maxime)
+- [x] Regles de detection ecrites (Sigma + Wazuh), integration reelle a tester
+- [x] Script de rapport d'incident automatique (couvre persistance + C2 ; BLE/rogue AP a ajouter une fois leur journalisation connue)
+- [x] Script de demonstration filmee pret (docs/demo-script.md), tournage a faire
 
 ## Avertissement
 
