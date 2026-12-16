@@ -1,0 +1,16 @@
+title: Creation suspecte de cle de registre Run
+id: a1c4e820-persist-4f11-9a2c-oraclewatch03
+status: experimental
+logsource:
+  category: registry_event
+  product: windows
+detection:
+  selection:
+    TargetObject|contains:
+      - '\Software\Microsoft\Windows\CurrentVersion\Run'
+      - '\Software\Microsoft\Windows\CurrentVersion\RunOnce'
+  condition: selection
+level: medium
+tags:
+  - attack.persistence
+  - attack.t1547.001

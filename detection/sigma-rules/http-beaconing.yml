@@ -1,0 +1,15 @@
+title: Requetes HTTP sortantes periodiques (beaconing)
+id: c3e6a040-c2-4f11-9a2c-oraclewatch05
+status: experimental
+logsource:
+  category: network_connection
+  product: suricata
+detection:
+  timeframe: 10m
+  condition: >
+    plus de 5 requetes HTTP sortantes vers le meme hote externe,
+    a intervalle regulier (+/- 5s), hors liste blanche des mises a jour connues
+level: high
+tags:
+  - attack.command-and-control
+  - attack.t1071.001

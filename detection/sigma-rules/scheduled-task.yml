@@ -1,0 +1,17 @@
+title: Creation de tache planifiee hors admin standard
+id: b2d5f930-persist-4f11-9a2c-oraclewatch04
+status: experimental
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: '\schtasks.exe'
+    CommandLine|contains: '/create'
+  filter:
+    ParentImage|endswith: '\mmc.exe'
+  condition: selection and not filter
+level: medium
+tags:
+  - attack.persistence
+  - attack.t1053.005
